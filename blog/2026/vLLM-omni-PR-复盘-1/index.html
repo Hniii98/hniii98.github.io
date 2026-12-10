@@ -1,0 +1,294 @@
+<!DOCTYPE html> <html lang="cn"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title> 2026-12-10-vLLM-omni PR 复盘 1 | 学习博客 </title> <meta name="author" content="Kunhuang Zhu"> <meta name="description" content="vLLM-omni PR 复盘"> <meta name="keywords" content="jekyll, jekyll-theme, academic-website, portfolio-website"> <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; font-src 'self' data: https:; media-src 'self' https:; frame-src 'self' https:; connect-src 'self' https:;"> <style>
+  :root {
+    --max-content-width: 930px;
+  }
+</style> <link rel="stylesheet" href="/assets/css/tailwind.css?v=50c64c15cbb9fd1ce6056fdb8bcb4b62"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.2.0/css/all.min.css" integrity="sha256-MVopmdyC2tYTiJ8wlktf0uh0v4NgT+vNdyVFepi7Q0c=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/academicons@1.9.5/css/academicons.min.css" integrity="sha256-SzrCOBJbGVFMahewkgjwnApaV2+av1DwMAA+/QGLyZw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="https://cdn.jsdelivr.net/npm/scholar-icons@1.0.3/css/scholar-icons.css" integrity="sha256-VY3hHVj/hNX3fYG6wtbA6TcKJQl7+FthzGSyIB64klY=" crossorigin="anonymous"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%E2%9A%9B%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?v=3116ba77db9ee1581d05bb3e86fbf7f1"> <link rel="canonical" href="https://hniii98.github.io/blog/2026/vLLM-omni-PR-%E5%A4%8D%E7%9B%98-1/"> <script src="/assets/js/theme.js?v=5286c3e4c334d0ecb8fc0c40ff4fa7ec"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
+    initTheme();
+  </script> </head> <body class="fixed-top-nav "> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title font-weight-lighter" href="/"> 学习博客 </a> <button class="navbar-toggler collapsed navbar-toggler-main" type="button" data-nav-toggle="navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav"> <ul class="navbar-nav navbar-menu-list flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/">关于我 </a> </li> <li class="nav-item active"> <a class="nav-link" href="/blog/">blog </a> </li> <li class="nav-item "> <a class="nav-link" href="/repositories/">repositories </a> </li> <li class="nav-item "> <a class="nav-link" href="/cv/">CV </a> </li> <li class="nav-item"> <button id="search-toggle" type="button" title="Search" aria-label="Open search"> <span class="nav-link">ctrl k <i class="fa-solid fa-magnifying-glass"></i></span> </button> </li> <li class="toggle-container"> <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> <progress id="progress" value="0"> <div class="progress-container"> <span class="progress-bar"></span> </div> </progress> </header> <div class="container mt-5" role="main"> <div class="post"> <header class="post-header"> <h1 class="post-title">2026-12-10-vLLM-omni PR 复盘 1</h1> <p class="post-meta"> Created on October 19, 2026 </p> <p class="post-tags"> <a href="/blog/2026"> <i class="fa-solid fa-calendar fa-sm"></i> 2026 </a>   ·   <a href="/blog/tag/llm"> <i class="fa-solid fa-hashtag fa-sm"></i> LLM</a>   <a href="/blog/tag/vllm-omni"> <i class="fa-solid fa-hashtag fa-sm"></i> vLLM-omni</a>   <a href="/blog/tag/infra"> <i class="fa-solid fa-hashtag fa-sm"></i> infra</a>   ·   <a href="/blog/category/code"> <i class="fa-solid fa-tag fa-sm"></i> code</a> </p> </header> <article class="post-content"> <div id="markdown-content"> <h2 id="1-问题与现象">1. 问题与现象</h2> <p>某次 vLLM study group 贡献者分享了他的 omni 的模型 <a href="https://github.com/vllm-project/vllm-omni/tree/main/vllm_omni/model_executor/models/step_audio2" rel="external nofollow noopener" target="_blank">step-audio2</a> 经历，会后跟着 PPT 顺着仓库中的代码实走读，发现了部分代码实现奇怪难懂。</p> <ul> <li>用于 vLLM-omni 启动阶段的资源评估硬编码</li> </ul> <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">def</span> <span class="nf">get_mm_max_tokens_per_item</span><span class="p">(</span>
+		<span class="n">self</span><span class="p">,</span>
+		<span class="n">seq_len</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+		<span class="n">mm_counts</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span>
+	<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
+		<span class="n">max_audio_tokens</span> <span class="o">=</span> <span class="mi">250</span>
+
+		<span class="k">return</span> <span class="p">{</span><span class="sh">"</span><span class="s">audio</span><span class="sh">"</span><span class="p">:</span> <span class="n">max_audio_tokens</span><span class="p">}</span>
+
+
+<span class="k">def</span> <span class="nf">get_dummy_mm_data</span><span class="p">(</span>
+		<span class="n">self</span><span class="p">,</span>
+		<span class="n">seq_len</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+		<span class="n">mm_counts</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span>
+		<span class="n">mm_options</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">object</span><span class="p">]</span> <span class="o">|</span> <span class="bp">None</span> <span class="o">=</span> <span class="bp">None</span><span class="p">,</span>
+	<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MultiModalDataDict</span><span class="p">:</span>
+		<span class="n">audio_len</span> <span class="o">=</span> <span class="mi">16000</span> <span class="o">*</span> <span class="mi">25</span>
+		<span class="n">num_audios</span> <span class="o">=</span> <span class="n">mm_counts</span><span class="p">.</span><span class="nf">get</span><span class="p">(</span><span class="sh">"</span><span class="s">audio</span><span class="sh">"</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+		<span class="k">return</span> <span class="p">{</span><span class="sh">"</span><span class="s">audio</span><span class="sh">"</span><span class="p">:</span> <span class="n">self</span><span class="p">.</span><span class="nf">_get_dummy_audios</span><span class="p">(</span><span class="n">length</span><span class="o">=</span><span class="n">audio_len</span><span class="p">,</span> <span class="n">num_audios</span><span class="o">=</span><span class="n">num_audios</span><span class="p">)}</span>
+</code></pre></div></div> <p>静态校验的 max_audio_tokens 设置为 250, 根据公式换算对应的输入音频长度为 20s。但是用于构建 dummy 进行动态压测的时候，audio_len 却设置为了 25s。两处的分散的硬编码数值不一致。</p> <ul> <li>奇怪的 padding 逻辑</li> </ul> <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">audio_items</span> <span class="o">=</span> <span class="n">mm_items</span><span class="p">.</span><span class="nf">get</span><span class="p">(</span><span class="sh">"</span><span class="s">audio</span><span class="sh">"</span><span class="p">,</span> <span class="p">[])</span>
+<span class="n">num_audio_items</span> <span class="o">=</span> <span class="nf">len</span><span class="p">(</span><span class="n">audio_items</span><span class="p">)</span> <span class="k">if</span> <span class="n">audio_items</span> <span class="k">else</span> <span class="mi">0</span>
+
+<span class="n">out_mm_data</span> <span class="o">=</span> <span class="n">out_mm_kwargs</span><span class="p">.</span><span class="nf">get_data</span><span class="p">()</span>
+<span class="n">audio_lens</span> <span class="o">=</span> <span class="n">out_mm_data</span><span class="p">.</span><span class="nf">get</span><span class="p">(</span><span class="sh">"</span><span class="s">audio_lens</span><span class="sh">"</span><span class="p">)</span>
+
+<span class="n">feature_lens</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">if</span> <span class="n">audio_lens</span> <span class="ow">is</span> <span class="ow">not</span> <span class="bp">None</span><span class="p">:</span>
+	<span class="k">if</span> <span class="nf">isinstance</span><span class="p">(</span><span class="n">audio_lens</span><span class="p">,</span> <span class="n">torch</span><span class="p">.</span><span class="n">Tensor</span><span class="p">):</span>
+		<span class="n">audio_lens_list</span> <span class="o">=</span> <span class="n">audio_lens</span><span class="p">.</span><span class="nf">tolist</span><span class="p">()</span>
+	<span class="k">else</span><span class="p">:</span>
+		<span class="n">audio_lens_list</span> <span class="o">=</span> <span class="nf">list</span><span class="p">(</span><span class="n">audio_lens</span><span class="p">)</span> <span class="k">if</span> <span class="nf">hasattr</span><span class="p">(</span><span class="n">audio_lens</span><span class="p">,</span> <span class="sh">"</span><span class="s">__iter__</span><span class="sh">"</span><span class="p">)</span> <span class="k">else</span> <span class="p">[</span><span class="n">audio_lens</span><span class="p">]</span>
+
+	<span class="k">for</span> <span class="n">length</span> <span class="ow">in</span> <span class="n">audio_lens_list</span><span class="p">:</span>
+		<span class="k">if</span> <span class="n">length</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+			<span class="n">feature_len</span> <span class="o">=</span> <span class="nf">calculate_audio_feature_length</span><span class="p">(</span><span class="nf">int</span><span class="p">(</span><span class="n">length</span><span class="p">))</span>
+			<span class="n">feature_lens</span><span class="p">.</span><span class="nf">append</span><span class="p">(</span><span class="n">feature_len</span><span class="p">)</span>
+
+<span class="c1"># CRITICAL: Align feature_lens with mm_items['audio'] count
+</span><span class="k">if</span> <span class="n">num_audio_items</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+	<span class="k">if</span> <span class="nf">len</span><span class="p">(</span><span class="n">feature_lens</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">num_audio_items</span><span class="p">:</span>
+		<span class="n">default_feature_len</span> <span class="o">=</span> <span class="mi">250</span>
+		<span class="n">pad_count</span> <span class="o">=</span> <span class="n">num_audio_items</span> <span class="o">-</span> <span class="nf">len</span><span class="p">(</span><span class="n">feature_lens</span><span class="p">)</span>
+		<span class="n">feature_lens</span><span class="p">.</span><span class="nf">extend</span><span class="p">([</span><span class="n">default_feature_len</span><span class="p">]</span> <span class="o">*</span> <span class="n">pad_count</span><span class="p">)</span>
+	<span class="k">elif</span> <span class="nf">len</span><span class="p">(</span><span class="n">feature_lens</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">num_audio_items</span><span class="p">:</span>
+		<span class="n">feature_lens</span> <span class="o">=</span> <span class="n">feature_lens</span><span class="p">[:</span><span class="n">num_audio_items</span><span class="p">]</span>
+<span class="k">elif</span> <span class="ow">not</span> <span class="n">feature_lens</span><span class="p">:</span>
+	<span class="n">feature_lens</span> <span class="o">=</span> <span class="p">[</span><span class="mi">250</span><span class="p">]</span>
+</code></pre></div></div> <p>音频输入转换为 Mel 频谱之后需要再进行 adapter 处理转换成对应的向量特征方便与文本向量拼接。这里的 padding 逻辑非常诡异，feature_lens 音频条目与原始的音频条目没有一致时，竟然是 padding 条目数，而且数量超过的时候竟然是直接截断多余的条目。注意！这里不是单条 padding 到最大可容许 token 数！</p> <p>于是我尝试在 A100 上配置启动了 <code class="language-plaintext highlighter-rouge">step aduio 2</code>，使用如下配置</p> <div class="language-yaml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="s">vllm serve stepfun-ai/Step-Audio-2-mini \</span>
+<span class="s">--omni --host 127.0.0.1 --port 8092 \</span>
+<span class="s">--deploy-config ./deploy-single-gpu.yaml \</span>
+<span class="s">--trust-remote-code --enforce-eager</span>
+</code></pre></div></div> <p>输入一个 40s的 音频后报错：</p> <blockquote> <p>RuntimeError: The size of tensor a (2001) must match the size of tensor b (1500) at non-singleton dimension 1</p> </blockquote> <p>具体详细情况查看<a href="https://github.com/vllm-project/vllm-omni/issues/9929" rel="external nofollow noopener" target="_blank">issue</a></p> <h2 id="2-定位根因">2. 定位根因</h2> <p>经过分析，作者应该是在接入<code class="language-plaintext highlighter-rouge">step audio2</code>的时候，设定了 25s 音频作为单条输入的上限，在 <code class="language-plaintext highlighter-rouge">audio_len</code>设置。然而单条 item 的 token 没有根据这个上限计算而是硬编码为了 250，对应 20s 的音频输入。也因为没有对输入进行校验，当前输入一条完整的 40s 音频时，<code class="language-plaintext highlighter-rouge">AudioEncoder</code> 前向中的 <code class="language-plaintext highlighter-rouge">positional_embedding</code> 最大只有 1500对应 30s的音频输入，无法满足40s输入，框架报错<code class="language-plaintext highlighter-rouge">RuntimeError</code>。</p> <h2 id="3-解决方案">3. 解决方案</h2> <p>显式地设置各类变量的上限：</p> <ul> <li>根据上游的issue中指出的模型单条处理能力的上限在<a href="https://github.com/stepfun-ai/Step-Audio2/issues/65#issuecomment-3349733269" rel="external nofollow noopener" target="_blank">60s</a>, 于是将单条音频的长度上限限制为 60s，并对输入进行强校验，超出这个长度直接抛出异常而不是静默。</li> <li>输入的最高容许的长度超过<code class="language-plaintext highlighter-rouge">position_embedding</code>支持的大小后，需要对输入进行额外处理，同样遵循上游将一段音频的<a href="https://github.com/stepfun-ai/Step-Audio2/blob/7c58630/stepaudio2.py#L113-L117" rel="external nofollow noopener" target="_blank">切分成25s的chunk</a>的做法，用词表中支持的<code class="language-plaintext highlighter-rouge">&lt;audio_start&gt; &lt;audio_end&gt;</code>包裹一个chunk区分边界，token仍然由<code class="language-plaintext highlighter-rouge">&lt;audio_patch&gt;</code>占位。</li> </ul> <p>选择 25s 作为chunk的大小是因为虽然<code class="language-plaintext highlighter-rouge">positional_embedding</code>支持 30s, 但是在 wav 到 mel 的转换过程中还有额外的 padding 的，30s的原始音频输入同样也会报错的。考虑到这些情况，25s是一个合适的大小，上游的处理就是如此。</p> <p>采用 chunk-wise 的输入处理之后，新的问题就产生了，假设一段输入为 25.01 s 的音频，chunk 处理之后极短的尾端 0.01s 在之前的设计中仍然会有一个<code class="language-plaintext highlighter-rouge">&lt;audio patch&gt;</code>，因为原有的逻辑是:</p> <blockquote> <div class="language-plaintext highlighter-rouge"> <div class="highlight"><pre class="highlight"><code>return max(1, adapter_output_len)
+</code></pre></div> </div> <p>这里的我的决策是，既然极短音频在经过 adpter 之后就是空的特征，对应的<code class="language-plaintext highlighter-rouge">&lt;audio_patch&gt;</code>也应该为空，允许模型产生空的特征而不是兜底添加一个<code class="language-plaintext highlighter-rouge">&lt;audio_patch&gt;</code>。这样也统一了空输入的处理，当输入的音频为空输出的特征也为空。</p> </blockquote> <ul> <li>因此对应的 <code class="language-plaintext highlighter-rouge">get_mm_max_tokens_per_item()</code> <code class="language-plaintext highlighter-rouge">get_dummy_mm_data()</code>都通过统一集中的最长单条音频和单个chunk大小来实现计算。(这里还有一点余留的小的尾巴没有处理，step audio2 中是有一个 constant 的 python 文件来管理这些变量的，而现有设计是在 init函数中设置，是否有更好的设计方式后续有机会再加)</li> </ul> <h2 id="4-系列-pr-的开端">4. 系列 PR 的开端</h2> <p>在做这个 bugfix PR的时候，回测阶段用 <code class="language-plaintext highlighter-rouge">LibriSpeech</code>希望去测试 &lt; 25s 的音频输入的输出行为前后是否出现差异，因为 After 里新增了额外的 token。而对于超过 25s 的音频需要去验证框架是否能正确工作，在用 example/ 下的文件进行离线测试的时候发现 ASR prompt 有问题，导致了模型输出重复直到到达预设的上限。</p> <p>至此，开始完整的走读代码的全部逻辑实现后续的的 PR。</p> <h2 id="reference">reference</h2> <blockquote> <p>issue: <a href="https://github.com/vllm-project/vllm-omni/issues/9929" rel="external nofollow noopener" target="_blank">#9929</a> pr: <a href="https://github.com/vllm-project/vllm-omni/pull/9927" rel="external nofollow noopener" target="_blank">#9927</a></p> </blockquote> </div> </article> <br> <hr> <br> <h2 class="text-3xl font-semibold mb-4 mt-12">Enjoy Reading This Article?</h2> <p class="mb-2">Here are some more articles you might like to read next:</p> <ul class="list-disc pl-7 my-3 space-y-2 marker:text-[var(--global-theme-color)]"> <li class="leading-relaxed"> <a class="underline decoration-1 hover:text-[var(--global-hover-color)]" href="https://blog.google/technology/ai/google-gemini-update-flash-ai-assistant-io-2024/" target="_blank" rel="noopener noreferrer">Google Gemini updates: Flash 1.5, Gemma 2 and Project Astra</a> <svg width="1rem" height="1rem" viewbox="0 0 30 30" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"> <path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path> </svg> </li> <li class="leading-relaxed"> <a class="underline decoration-1 hover:text-[var(--global-hover-color)]" href="https://medium.com/@al-folio/displaying-external-posts-on-your-al-folio-blog-b60a1d241a0a?source=rss-17feae71c3c4------2" target="_blank" rel="noopener noreferrer">Displaying External Posts on Your al-folio Blog</a> <svg width="1rem" height="1rem" viewbox="0 0 30 30" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"> <path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path> </svg> </li> <li class="leading-relaxed"> <a class="underline decoration-1 hover:text-[var(--global-hover-color)]" href="/blog/2026/Nano-vLLM%E6%9E%B6%E6%9E%84%E8%A7%A3%E6%9E%902/">Nano-vLLM 架构解析 part2-model</a> </li> <li class="leading-relaxed"> <a class="underline decoration-1 hover:text-[var(--global-hover-color)]" href="/blog/2026/Nano-vLLM%E6%9E%B6%E6%9E%84%E8%A7%A3%E6%9E%90/">Nano-vLLM 架构解析 part1-engine</a> </li> </ul> </div> </div> <footer class="fixed-bottom" role="contentinfo"> <div class="container mt-0"> © Copyright 2026 Kunhuang Zhu. Powered by <a href="https://jekyllrb.com/" target="_blank" rel="external nofollow noopener">Jekyll</a> with <a href="https://github.com/alshedivat/al-folio" rel="external nofollow noopener" target="_blank">al-folio</a> theme. Hosted by <a href="https://pages.github.com/" target="_blank" rel="external nofollow noopener">GitHub Pages</a>. Photos from <a href="https://unsplash.com" target="_blank" rel="external nofollow noopener">Unsplash</a>. </div> </footer> <script>
+  window.alFolio = {
+    compatBootstrap: false
+  };
+</script> <script src="/assets/js/nav-toggle.js?v=141bd79a73ebc0f0b6ea58e440ae79fc"></script> <script defer src="https://cdn.jsdelivr.net/npm/masonry-layout@4.2.2/dist/masonry.pkgd.min.js" integrity="sha256-Nn1q/fx0H7SNLZMQ5Hw5JLaTRZp0yILA/FRexe19VdI=" crossorigin="anonymous"></script> <script defer src="https://cdn.jsdelivr.net/npm/imagesloaded@5.0.0/imagesloaded.pkgd.min.js" integrity="sha256-htrLFfZJ6v5udOG+3kNLINIKh2gvoKqwEhHYfTTMICc=" crossorigin="anonymous"></script> <script defer src="/assets/js/masonry.js?v=e49affc7bd2646f6acdad1dbe02c2359" type="text/javascript"></script> <script defer type="text/javascript" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script> <script src="/assets/al_math/js/mathjax-setup.js"></script> <script src="/assets/js/tooltips-setup.js?v=fe487e99db6c43751e6e7bdb2d6a0611"></script> <script src="/assets/js/no_defer.js?v=53b1b1a645525975c963ce8bf8bfefcf"></script> <script defer src="/assets/js/common.js?v=87baac90f765f2f3362dcf6aaf312a8a"></script> <script defer src="/assets/js/copy_code.js?v=c8a01c11a92744d44b093fc3bda915df" type="text/javascript"></script> <script defer src="/assets/js/jupyter_new_tab.js?v=896d254890d9b47f0281f63bfccf0dee"></script> <script async src="https://d1bxh8uas1mnw7.cloudfront.net/assets/embed.js"></script> <script async src="https://badge.dimensions.ai/badge.js"></script> <script defer src="https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous"></script> <script defer src="/assets/al_img_tools/js/zoom.js"></script> <script defer src="/assets/js/progress-bar.js?v=499464c5c63ced6cf7ad62509f1e2610" type="text/javascript"></script> <script src="https://cdn.jsdelivr.net/npm/vanilla-back-to-top@7.2.1/dist/vanilla-back-to-top.min.js" integrity="sha256-uMJJ3EoTyfRBoTbR+lrfu1uRQ87RZG8AR3cVNuQVeFg=" crossorigin="anonymous"></script> <script>
+    addBackToTop();
+  </script> <script type="module" src="/assets/al_search/js/search/ninja-keys.min.js"></script> <ninja-keys hidebreadcrumbs noautoloadmdicons placeholder="Type to start searching"></ninja-keys> <script src="/assets/al_search/js/search-setup.js"></script> <script>
+// get the ninja-keys element
+const ninja = document.querySelector('ninja-keys');
+
+// add the home and posts menu items
+ninja.data = [{
+    id: "nav-关于我",
+    title: "关于我",
+    section: "Navigation",
+    handler: () => {
+      window.location.href = "/";
+    },
+  },{id: "nav-blog",
+          title: "blog",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/blog/";
+          },
+        },{id: "nav-repositories",
+          title: "repositories",
+          description: "我的 GitHub 统计与公开代码仓库。",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/repositories/";
+          },
+        },{id: "nav-cv",
+          title: "CV",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/cv/";
+          },
+        },{id: "post-2026-12-10-vllm-omni-pr-复盘-1",
+        
+          title: "2026-12-10-vLLM-omni PR 复盘 1",
+        
+        description: "vLLM-omni PR 复盘",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2026/vLLM-omni-PR-%E5%A4%8D%E7%9B%98-1/";
+          
+        },
+      },{id: "post-nano-vllm-架构解析-part2-model",
+        
+          title: "Nano-vLLM 架构解析 part2-model",
+        
+        description: "Nano-vLLM 架构的详细解析之model篇",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2026/Nano-vLLM%E6%9E%B6%E6%9E%84%E8%A7%A3%E6%9E%902/";
+          
+        },
+      },{id: "post-nano-vllm-架构解析-part1-engine",
+        
+          title: "Nano-vLLM 架构解析 part1-engine",
+        
+        description: "Nano-vLLM 架构的详细解析之engine篇",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2026/Nano-vLLM%E6%9E%B6%E6%9E%84%E8%A7%A3%E6%9E%90/";
+          
+        },
+      },{id: "post-google-gemini-updates-flash-1-5-gemma-2-and-project-astra",
+        
+          title: 'Google Gemini updates: Flash 1.5, Gemma 2 and Project Astra <svg width="1.2rem" height="1.2rem" top=".5rem" viewbox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "We’re sharing updates across our Gemini family of models and a glimpse of Project Astra, our vision for the future of AI assistants.",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://blog.google/technology/ai/google-gemini-update-flash-ai-assistant-io-2024/", "_blank");
+          
+        },
+      },{id: "post-displaying-external-posts-on-your-al-folio-blog",
+        
+          title: 'Displaying External Posts on Your al-folio Blog <svg width="1.2rem" height="1.2rem" top=".5rem" viewbox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.open("https://medium.com/@al-folio/displaying-external-posts-on-your-al-folio-blog-b60a1d241a0a?source=rss-17feae71c3c4------2", "_blank");
+          
+        },
+      },{id: "books-the-godfather",
+          title: 'The Godfather',
+          description: "",
+          section: "Books",handler: () => {
+              window.location.href = "/books/the_godfather/";
+            },},{id: "news-a-simple-inline-announcement",
+          title: 'A simple inline announcement.',
+          description: "",
+          section: "News",},{id: "news-a-long-announcement-with-details",
+          title: 'A long announcement with details',
+          description: "",
+          section: "News",handler: () => {
+              window.location.href = "/news/announcement_2/";
+            },},{id: "news-a-simple-inline-announcement-with-markdown-emoji-sparkles-smile",
+          title: 'A simple inline announcement with Markdown emoji! <img class="emoji" title=":sparkles:" alt=":sparkles:" src="https://github.githubassets.com/images/icons/emoji/unicode/2728.png" height="20" width="20"> <img class="emoji" title=":smile:" alt=":smile:" src="https://github.githubassets.com/images/icons/emoji/unicode/1f604.png" height="20" width="20">',
+          description: "",
+          section: "News",},{id: "projects-project-1",
+          title: 'project 1',
+          description: "with background image",
+          section: "Projects",handler: () => {
+              window.location.href = "/projects/1_project/";
+            },},{id: "projects-project-2",
+          title: 'project 2',
+          description: "a project with a background image and giscus comments",
+          section: "Projects",handler: () => {
+              window.location.href = "/projects/2_project/";
+            },},{id: "projects-project-3-with-very-long-name",
+          title: 'project 3 with very long name',
+          description: "a project that redirects to another website",
+          section: "Projects",handler: () => {
+              window.location.href = "/projects/3_project/";
+            },},{id: "projects-project-4",
+          title: 'project 4',
+          description: "another without an image",
+          section: "Projects",handler: () => {
+              window.location.href = "/projects/4_project/";
+            },},{id: "projects-project-5",
+          title: 'project 5',
+          description: "a project with a background image",
+          section: "Projects",handler: () => {
+              window.location.href = "/projects/5_project/";
+            },},{id: "projects-project-6",
+          title: 'project 6',
+          description: "a project with no image",
+          section: "Projects",handler: () => {
+              window.location.href = "/projects/6_project/";
+            },},{id: "projects-project-7",
+          title: 'project 7',
+          description: "with background image",
+          section: "Projects",handler: () => {
+              window.location.href = "/projects/7_project/";
+            },},{id: "projects-project-8",
+          title: 'project 8',
+          description: "an other project with a background image and giscus comments",
+          section: "Projects",handler: () => {
+              window.location.href = "/projects/8_project/";
+            },},{id: "projects-project-9",
+          title: 'project 9',
+          description: "another project with an image 🎉",
+          section: "Projects",handler: () => {
+              window.location.href = "/projects/9_project/";
+            },},{id: "teachings-data-science-fundamentals",
+          title: 'Data Science Fundamentals',
+          description: "This course covers the foundational aspects of data science, including data collection, cleaning, analysis, and visualization. Students will learn practical skills for working with real-world datasets.",
+          section: "Teachings",handler: () => {
+              window.location.href = "/teachings/data-science-fundamentals/";
+            },},{id: "teachings-introduction-to-machine-learning",
+          title: 'Introduction to Machine Learning',
+          description: "This course provides an introduction to machine learning concepts, algorithms, and applications. Students will learn about supervised and unsupervised learning, model evaluation, and practical implementations.",
+          section: "Teachings",handler: () => {
+              window.location.href = "/teachings/introduction-to-machine-learning/";
+            },},{
+        id: 'social-cv',
+        title: 'CV',
+        section: 'Socials',
+        handler: () => {
+          window.open("/assets/pdf/%E6%9C%B1%E5%A0%83%E7%85%8C-%E7%AE%80%E5%8E%86.pdf", "_blank");
+        },
+      },{
+        id: 'social-email',
+        title: 'email',
+        section: 'Socials',
+        handler: () => {
+          window.open("mailto:%79%6F%75@%65%78%61%6D%70%6C%65.%63%6F%6D", "_blank");
+        },
+      },{
+        id: 'social-inspire',
+        title: 'Inspire HEP',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://inspirehep.net/authors/1010907", "_blank");
+        },
+      },{
+        id: 'social-rss',
+        title: 'RSS Feed',
+        section: 'Socials',
+        handler: () => {
+          window.open("/feed.xml", "_blank");
+        },
+      },{
+        id: 'social-scholar',
+        title: 'Google Scholar',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://scholar.google.com/citations?user=qc6CJjYAAAAJ", "_blank");
+        },
+      },{
+        id: 'social-custom_social',
+        title: 'Custom_social',
+        section: 'Socials',
+        handler: () => {
+          window.open("https://www.alberteinstein.com/", "_blank");
+        },
+      },{
+      id: 'light-theme',
+      title: 'Change theme to light',
+      description: 'Change the theme of the site to Light',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("light");
+      },
+    },
+    {
+      id: 'dark-theme',
+      title: 'Change theme to dark',
+      description: 'Change the theme of the site to Dark',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("dark");
+      },
+    },
+    {
+      id: 'system-theme',
+      title: 'Use system default theme',
+      description: 'Change the theme of the site to System Default',
+      section: 'Theme',
+      handler: () => {
+        setThemeSetting("system");
+      },
+    },];
+
+</script> <script src="/assets/al_search/js/shortcut-key.js"></script> </body> </html>
